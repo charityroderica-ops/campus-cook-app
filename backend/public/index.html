@@ -1,0 +1,3334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Campus Cook — My Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pk: #ffb3c6;
+      /* pastel pink    */
+      --bl: #b3d9ff;
+      /* pastel blue    */
+      --gn: #b3f0c6;
+      /* pastel green   */
+      --yw: #fff0b3;
+      /* pastel yellow  */
+      --lv: #d9b3ff;
+      /* pastel lavender*/
+      --pc: #ffd4b3;
+      /* pastel peach   */
+      --mt: #b3ffe8;
+      /* pastel mint    */
+      --cr: #fffbf4;
+      /* pastel cream   */
+      --px: #3a2d1e;
+      /* pixel dark     */
+      --pmid: #7a5c3a;
+      /* pixel mid      */
+      --ag: #7eff9e;
+      /* aura green     */
+      --ay: #ffe87e;
+      /* aura yellow    */
+      --ar: #ff7e7e;
+      /* aura red       */
+      --sky: #b8e4f9;
+      --grass: #7ecb6e;
+      --FP: 'Press Start 2P', monospace;
+      --FV: 'VT323', monospace;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--FP);
+    }
+
+    /* ═══════════════════════════════════
+   APP SHELL — split screen
+═══════════════════════════════════ */
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════
+   SHARED AC BACKGROUND (whole screen)
+═══════════════════════════════════ */
+    .ac-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ac-bg .sky-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #c8eeff 0%, #ddf4ff 50%, #edfff0 100%);
+    }
+
+    /* Sun */
+    .ac-sun {
+      position: absolute;
+      top: 22px;
+      right: 80px;
+      width: 44px;
+      height: 44px;
+      background: #ffe566;
+      border: 4px solid #e6b800;
+      box-shadow: 4px 4px 0 #e6b800;
+      animation: sun-bob 4s steps(4) infinite alternate;
+    }
+
+    @keyframes sun-bob {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(-5px);
+      }
+    }
+
+    /* Clouds */
+    .ac-cloud {
+      position: absolute;
+      animation: cloud-drift linear infinite;
+    }
+
+    .ac-cloud div {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(200, 230, 255, 0.5);
+    }
+
+    @keyframes cloud-drift {
+      from {
+        transform: translateX(-120px);
+      }
+
+      to {
+        transform: translateX(110vw);
+      }
+    }
+
+    /* Ground stripe across bottom 30% */
+    .ac-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: linear-gradient(180deg, #7ecb6e 0%, #5db34d 40%, #4aaa38 100%);
+    }
+
+    .ac-ground::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+          #7ecb6e 0, #7ecb6e 8px, #5db34d 8px, #5db34d 16px,
+          #8ed87e 16px, #8ed87e 24px, #6aba5a 24px, #6aba5a 32px);
+    }
+
+    /* Flowers along bottom */
+    .ac-flower {
+      position: absolute;
+      bottom: 28%;
+      font-size: 16px;
+      animation: flower-sway 3s steps(4) infinite alternate;
+      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .15));
+    }
+
+    @keyframes flower-sway {
+      from {
+        transform: rotate(-7deg);
+      }
+
+      to {
+        transform: rotate(7deg);
+      }
+    }
+
+    /* Floating leaves */
+    .ac-leaf {
+      position: fixed;
+      z-index: 1;
+      font-size: 18px;
+      animation: leaf-fall linear infinite;
+      pointer-events: none;
+      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .12));
+    }
+
+    @keyframes leaf-fall {
+      0% {
+        transform: translateY(-30px) rotate(0deg);
+        opacity: 0;
+      }
+
+      8% {
+        opacity: 1;
+      }
+
+      92% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(105vh) rotate(360deg) translateX(20px);
+        opacity: 0;
+      }
+    }
+
+    /* Birds */
+    .ac-bird {
+      position: absolute;
+      font-size: 14px;
+      animation: bird-cross linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes bird-cross {
+      0% {
+        transform: translateX(0) translateY(0);
+      }
+
+      30% {
+        transform: translateX(30vw) translateY(-14px);
+      }
+
+      60% {
+        transform: translateX(60vw) translateY(0);
+      }
+
+      100% {
+        transform: translateX(110vw) translateY(-6px);
+      }
+    }
+
+    /* ═══════════════════════════════════
+   LEFT PANEL — FRIDGE ROOM
+═══════════════════════════════════ */
+    .fridge-side {
+      width: 44%;
+      height: 100%;
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Black elegant paneled wall matching right side */
+      background: #1a1a1a;
+      border-right: 4px solid var(--px);
+    }
+
+    /* Black decorative wall panels - dark rectangles with pixel molding */
+    .fridge-panel {
+      position: absolute;
+      background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+      border: 4px solid #0a0a0a;
+      box-shadow:
+        inset 0 0 0 2px #2e2e2e,
+        inset 4px 4px 0 rgba(255, 255, 255, .04),
+        2px 2px 0 rgba(0, 0, 0, .4);
+    }
+
+    /* Panel corner notches for classic molding look */
+    .fridge-panel::before,
+    .fridge-panel::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #0a0a0a;
+    }
+
+    .fridge-panel::before {
+      top: -4px;
+      left: -4px;
+    }
+
+    .fridge-panel::after {
+      bottom: -4px;
+      right: -4px;
+    }
+
+    /* Fridge unit container */
+    .fridge-unit {
+      position: relative;
+      width: 280px;
+      height: 490px;
+    }
+
+    /* ── MODERN FRENCH DOOR FRIDGE BODY ── */
+    .fridge-body {
+      position: absolute;
+      inset: 0;
+      /* Metallic silver gradient with shine */
+      background:
+        linear-gradient(160deg,
+          #c8c8c8 0%,
+          #e0e0e0 15%,
+          #b8b8b8 30%,
+          #d0d0d0 45%,
+          #a8a8a8 60%,
+          #c0c0c0 75%,
+          #989898 100%);
+      border: 4px solid var(--px);
+      box-shadow: 8px 8px 0 var(--px), inset 2px 2px 0 rgba(255, 255, 255, .7), inset -2px -2px 0 rgba(0, 0, 0, .15);
+    }
+
+    /* Vertical gloss reflection stripe on left side */
+    .fridge-body::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 15px;
+      width: 25px;
+      bottom: 20px;
+      background: linear-gradient(to right,
+          rgba(255, 255, 255, .6) 0%,
+          rgba(255, 255, 255, .4) 50%,
+          rgba(255, 255, 255, .1) 100%);
+      filter: blur(1px);
+      pointer-events: none;
+    }
+
+    /* Curved highlight on right side */
+    .fridge-body::after {
+      content: '';
+      position: absolute;
+      top: 40px;
+      right: 25px;
+      width: 20px;
+      height: 180px;
+      background: linear-gradient(to bottom,
+          rgba(255, 255, 255, .3) 0%,
+          rgba(255, 255, 255, .5) 30%,
+          rgba(255, 255, 255, .3) 60%,
+          rgba(255, 255, 255, .1) 100%);
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Interior layout */
+    .fridge-interior {
+      position: absolute;
+      inset: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+    }
+
+    .fridge-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 2px 7px;
+      border-bottom: 3px solid rgba(100, 180, 220, .35);
+      flex-shrink: 0;
+    }
+
+    .fridge-label {
+      font-family: var(--FP);
+      font-size: 6px;
+      color: #5a9abf;
+      letter-spacing: .3px;
+    }
+
+    .add-ing-btn {
+      width: 26px;
+      height: 26px;
+      background: var(--pk);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      font-size: 14px;
+      color: var(--px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+      flex-shrink: 0;
+    }
+
+    .add-ing-btn:hover {
+      transform: translateY(1px);
+      box-shadow: 2px 2px 0 var(--px);
+    }
+
+    .add-ing-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .shelf {
+      flex: 1;
+      background: rgba(255, 255, 255, .42);
+      border-bottom: 4px solid rgba(150, 205, 235, .8);
+      padding: 10px 5px 5px;
+      display: flex;
+      flex-wrap: wrap;
+      overflow-x: hidden;
+      overflow-y: auto;
+      gap: 12px 10px;
+      align-content: flex-start;
+      position: relative;
+      min-height: 68px;
+      outline: 2px solid rgba(150, 205, 235, .3);
+    }
+
+    .shelf-lbl {
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      font-family: var(--FP);
+      font-size: 5px;
+      color: #7ab8d4;
+      text-transform: uppercase;
+    }
+
+    /* ── INGREDIENT CHIP ── */
+    .ing-item {
+      position: relative;
+      width: 46px;
+      height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: grab;
+      user-select: none;
+      padding-top: 4px;
+      margin-top: 4px;
+      transition: transform .1s steps(2);
+      animation: pop-in .3s steps(5) both;
+    }
+
+    .ing-item:hover {
+      transform: translateY(-4px);
+    }
+
+    .ing-item:active {
+      cursor: grabbing;
+      transform: scale(1.1);
+    }
+
+    @keyframes pop-in {
+      0% {
+        transform: scale(0) translateY(8px);
+        opacity: 0;
+      }
+
+      60% {
+        transform: scale(1.15);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .ing-emoji {
+      font-size: 26px;
+      line-height: 1;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .18));
+      pointer-events: none;
+      margin-top: 2px;
+    }
+
+    .ing-name {
+      font-family: var(--FP);
+      font-size: 5.5px;
+      color: #4a7a94;
+      text-align: center;
+      margin-top: 6px;
+      max-width: 48px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Pixel square aura */
+    .aura {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 32px;
+      outline: 3px dashed var(--ag);
+      filter: drop-shadow(0 0 4px var(--ag));
+      animation: aura-spin 2s steps(8) infinite;
+      pointer-events: none;
+    }
+
+    .aura.y {
+      outline-color: var(--ay);
+      filter: drop-shadow(0 0 4px var(--ay));
+      animation-duration: 1.4s;
+    }
+
+    .aura.r {
+      outline-color: var(--ar);
+      filter: drop-shadow(0 0 6px var(--ar));
+      animation: aura-spin .7s steps(4) infinite, aura-pulse .55s steps(2) infinite alternate;
+    }
+
+    @keyframes aura-spin {
+      to {
+        transform: translateX(-50%) rotate(360deg);
+      }
+    }
+
+    @keyframes aura-pulse {
+      from {
+        opacity: .45;
+      }
+
+      to {
+        opacity: 1;
+        filter: drop-shadow(0 0 12px var(--ar));
+      }
+    }
+
+    /* ── FRENCH DOOR STYLE ── */
+    .fridge-door-left,
+    .fridge-door-right {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 65%;
+      background: linear-gradient(155deg, #c0c0c0 0%, #e8e8e8 12%, #b0b0b0 28%, #d8d8d8 42%, #a0a0a0 58%, #c8c8c8 72%, #909090 100%);
+      border: 4px solid var(--px);
+      box-shadow: 6px 6px 0 var(--px), inset 2px 2px 0 rgba(255, 255, 255, .8), inset -1px -1px 0 rgba(0, 0, 0, .2);
+      z-index: 5;
+      cursor: pointer;
+      transition: transform .6s cubic-bezier(.77, 0, .175, 1), opacity .45s ease;
+    }
+
+    .fridge-door-left {
+      left: 0;
+      border-right-width: 2px;
+    }
+
+    .fridge-door-right {
+      right: 0;
+      border-left-width: 2px;
+    }
+
+    .fridge-door-left.open {
+      transform: translateX(-115%) scaleX(.08);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fridge-door-right.open {
+      transform: translateX(115%) scaleX(.08);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .door-seam {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 65%;
+      background: rgba(0, 0, 0, .2);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .door-handle-left,
+    .door-handle-right {
+      position: absolute;
+      top: 45%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 90px;
+      background: linear-gradient(180deg, #888 0%, #666 50%, #888 100%);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .door-handle-left {
+      right: 10px;
+    }
+
+    .door-handle-right {
+      left: 10px;
+    }
+
+    .door-gloss-left,
+    .door-gloss-right {
+      position: absolute;
+      top: 40px;
+      width: 35px;
+      height: 160px;
+      background: linear-gradient(to right, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .3) 50%, rgba(255, 255, 255, .05) 100%);
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .door-gloss-left {
+      left: 20px;
+    }
+
+    .door-gloss-right {
+      right: 20px;
+    }
+
+    .freezer-drawer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 35%;
+      background: linear-gradient(160deg, #b8b8b8 0%, #d8d8d8 15%, #a8a8a8 30%, #c8c8c8 45%, #989898 60%, #b8b8b8 75%, #888888 100%);
+      border: 4px solid var(--px);
+      box-shadow: 6px 6px 0 var(--px), inset 2px 2px 0 rgba(255, 255, 255, .7), inset -1px -1px 0 rgba(0, 0, 0, .2);
+      z-index: 5;
+      cursor: pointer;
+      transition: transform .5s cubic-bezier(.77, 0, .175, 1);
+    }
+
+    .freezer-drawer.open {
+      transform: translateY(80%);
+    }
+
+    .drawer-handle {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 10px;
+      background: linear-gradient(90deg, #888 0%, #666 50%, #888 100%);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+    }
+
+    .drawer-gloss {
+      position: absolute;
+      top: 50px;
+      left: 30px;
+      right: 30px;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .05) 100%);
+      filter: blur(3px);
+      pointer-events: none;
+    }
+
+    .door-magnets {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      padding: 14px;
+      pointer-events: none;
+    }
+
+    .magnet {
+      position: absolute;
+      font-size: 26px;
+      pointer-events: all;
+      cursor: pointer;
+      filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .28));
+      transition: transform .15s steps(3);
+      line-height: 1;
+    }
+
+    .magnet:hover {
+      transform: scale(1.28) rotate(-8deg);
+    }
+
+    .door-custom-btn {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--yw);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      padding: 6px 10px;
+      font-family: var(--FP);
+      font-size: 6px;
+      color: var(--px);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .door-custom-btn:hover {
+      transform: translateX(-50%) translateY(2px);
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    .door-custom-btn:active {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow: none;
+    }
+
+    /* Close fridge btn */
+    .close-fridge-btn {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bl);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      padding: 7px 11px;
+      font-family: var(--FP);
+      font-size: 6px;
+      color: var(--px);
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 6;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .close-fridge-btn.on {
+      display: block;
+    }
+
+    .close-fridge-btn:hover {
+      transform: translateX(-50%) translateY(2px);
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    .close-fridge-btn:active {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow: none;
+    }
+
+    /* ═══════════════════════════════════
+   RIGHT PANEL — KITCHEN / AC WALL
+═══════════════════════════════════ */
+    .kitchen-side {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Toy Story sky wallpaper — bright blue with big fluffy pixel clouds */
+    .wall-area {
+      flex: 1;
+      position: relative;
+      /* White elegant paneled wall with subtle shadows */
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Decorative wall panels - vertical rectangles with pixel molding */
+    .wall-panel {
+      position: absolute;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+      border: 4px solid #e0e0e0;
+      box-shadow:
+        inset 0 0 0 2px #f8f8f8,
+        inset 4px 4px 0 rgba(0, 0, 0, .04),
+        2px 2px 0 rgba(0, 0, 0, .06);
+    }
+
+    /* Panel corner notches for classic molding look */
+    .wall-panel::before,
+    .wall-panel::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #e0e0e0;
+    }
+
+    .wall-panel::before {
+      top: -4px;
+      left: -4px;
+    }
+
+    .wall-panel::after {
+      bottom: -4px;
+      right: -4px;
+    }
+
+    /* Baseboard / floor meet at bottom of wall area */
+    .wall-area::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(180deg, #d4b882, #c4a070);
+      border-top: 3px solid var(--px);
+      pointer-events: none;
+    }
+
+    /* ── VASES & PLANTS on kitchen wall ── */
+    .vase-group {
+      position: absolute;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .vase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: vase-sway 4s steps(4) infinite alternate;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .18));
+      pointer-events: none;
+    }
+
+    @keyframes vase-sway {
+      from {
+        transform: rotate(-3deg);
+      }
+
+      to {
+        transform: rotate(3deg);
+      }
+    }
+
+    @keyframes butterfly-flutter {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+
+      25% {
+        transform: translate(6px, -8px) rotate(10deg) scale(1.08);
+      }
+
+      50% {
+        transform: translate(-4px, -4px) rotate(-8deg) scale(1);
+      }
+
+      75% {
+        transform: translate(8px, -12px) rotate(12deg) scale(1.06);
+      }
+
+      100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+    }
+
+    .vase-flower {
+      font-size: 22px;
+      line-height: 1;
+      margin-bottom: -2px;
+    }
+
+    /* Tall slim vase */
+    .vase-body-tall {
+      width: 20px;
+      height: 38px;
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    }
+
+    /* Round belly vase */
+    .vase-body-round {
+      width: 26px;
+      height: 30px;
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      clip-path: polygon(10% 0%, 90% 0%, 100% 60%, 85% 100%, 15% 100%, 0% 60%);
+    }
+
+    /* Wide short vase */
+    .vase-body-wide {
+      width: 32px;
+      height: 24px;
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+    }
+
+    /* Vase lip */
+    .vase-lip {
+      width: 110%;
+      height: 7px;
+      border: 3px solid var(--px);
+      box-shadow: 2px 2px 0 var(--px);
+      margin-top: -3px;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Wall shelf */
+    .wall-shelf {
+      position: absolute;
+      height: 8px;
+      background: linear-gradient(180deg, #e8c898, #c8a070);
+      border: 3px solid var(--px);
+      box-shadow: 4px 4px 0 var(--px);
+    }
+
+    .wall-shelf::before {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      left: 5px;
+      width: 6px;
+      height: 13px;
+      background: #c8a070;
+      border: 2px solid var(--px);
+    }
+
+    .wall-shelf::after {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      right: 5px;
+      width: 6px;
+      height: 13px;
+      background: #c8a070;
+      border: 2px solid var(--px);
+    }
+
+    /* ── MONSTERA PLANT (bottom-right) ── */
+    .monstera-plant {
+      pointer-events: none;
+      filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .15));
+      animation: vase-sway 3.5s steps(4) infinite alternate;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .monstera-pot {
+      position: relative;
+      width: 50px;
+      height: 42px;
+      background: linear-gradient(180deg, #d4b894 0%, #c8a870 50%, #b89860 100%);
+      border: 3px solid var(--px);
+      box-shadow: 4px 4px 0 var(--px);
+      clip-path: polygon(12% 0%, 88% 0%, 100% 100%, 0% 100%);
+      order: 2;
+      z-index: 2;
+    }
+
+    .pot-stripe {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: rgba(200, 160, 100, .5);
+      border-top: 2px solid rgba(160, 120, 70, .3);
+      border-bottom: 2px solid rgba(160, 120, 70, .3);
+    }
+
+    .monstera-leaves {
+      position: relative;
+      width: 65px;
+      height: 55px;
+      order: 1;
+      margin-bottom: -8px;
+      z-index: 1;
+    }
+
+    .leaf {
+      position: absolute;
+      font-size: 28px;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateX(var(--x)) translateY(var(--y)) rotate(var(--rot));
+      filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .2));
+    }
+
+    /* Floating deco */
+    .wall-deco {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .15));
+    }
+
+    /* ═══════════════════════════════════
+   WIDGETS & INTERACTIVE ELEMENTS
+═══════════════════════════════════ */
+
+    /* 🕐 PIXEL ANALOG CLOCK */
+    .clock-widget {
+      position: absolute;
+      top: 150px;
+      left: 18px;
+      background: var(--cr);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      padding: 12px;
+      width: 100px;
+      height: 100px;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock-face {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      background: white;
+      border: 3px solid var(--px);
+      border-radius: 50%;
+    }
+
+    /* Clock center dot */
+    .clock-face::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      background: var(--px);
+      border-radius: 50%;
+      z-index: 10;
+    }
+
+    /* Hour markers */
+    .clock-marker {
+      position: absolute;
+      width: 3px;
+      height: 6px;
+      background: var(--px);
+      left: 50%;
+      top: 3px;
+      transform-origin: 50% 32px;
+    }
+
+    /* Hour hand */
+    .hour-hand {
+      position: absolute;
+      width: 4px;
+      height: 22px;
+      background: var(--px);
+      left: 50%;
+      top: 50%;
+      transform-origin: 2px 22px;
+      transform: translateX(-2px) translateY(-22px) rotate(0deg);
+      z-index: 3;
+    }
+
+    /* Minute hand */
+    .minute-hand {
+      position: absolute;
+      width: 3px;
+      height: 28px;
+      background: #666;
+      left: 50%;
+      top: 50%;
+      transform-origin: 1.5px 28px;
+      transform: translateX(-1.5px) translateY(-28px) rotate(0deg);
+      z-index: 4;
+    }
+
+    /* Second hand */
+    .second-hand {
+      position: absolute;
+      width: 2px;
+      height: 30px;
+      background: #e74c3c;
+      left: 50%;
+      top: 50%;
+      transform-origin: 1px 30px;
+      transform: translateX(-1px) translateY(-30px) rotate(0deg);
+      z-index: 5;
+    }
+
+    /* 🎵 MUSIC TOGGLE */
+    .music-toggle {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      width: 44px;
+      height: 44px;
+      background: var(--lv);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 400;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .music-toggle:hover {
+      transform: translateY(2px);
+      box-shadow: 3px 3px 0 var(--px);
+    }
+
+    .music-toggle.playing {
+      animation: music-pulse .8s steps(2) infinite;
+    }
+
+    @keyframes music-pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
+    /* 💡 FAIRY LIGHTS */
+    .fairy-lights {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 20px;
+    }
+
+    .light-bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 2px solid var(--px);
+      animation: twinkle-light 2s steps(3) infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle-light {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.9);
+      }
+    }
+
+    /* 🏆 ACHIEVEMENT POPUP */
+    .achievement-popup {
+      position: fixed;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gn);
+      border: 4px solid var(--px);
+      box-shadow: 6px 6px 0 var(--px);
+      padding: 12px 18px;
+      font-family: var(--FP);
+      font-size: 8px;
+      color: var(--px);
+      z-index: 500;
+      transition: top .5s steps(6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .achievement-popup.show {
+      top: 20px;
+    }
+
+    .achievement-popup .ach-icon {
+      font-size: 24px;
+    }
+
+    /* Floating deco */
+
+    /* Greeting sign — AC-style signboard */
+    .greeting-sign {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--gn);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      padding: 8px 13px;
+      font-family: var(--FP);
+      font-size: 7px;
+      color: var(--px);
+      line-height: 1.9;
+      max-width: 195px;
+      z-index: 50;
+    }
+
+    /* Little sign post nubs */
+    .greeting-sign::before,
+    .greeting-sign::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      width: 6px;
+      height: 10px;
+      background: var(--px);
+    }
+
+    .greeting-sign::before {
+      left: 12px;
+    }
+
+    .greeting-sign::after {
+      right: 12px;
+    }
+
+    /* Kitchen decor (+) button */
+    .kitchen-add-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 32px;
+      height: 32px;
+      background: var(--lv);
+      border: 3px solid var(--px);
+      box-shadow: 4px 4px 0 var(--px);
+      font-size: 16px;
+      color: var(--px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+      z-index: 10;
+    }
+
+    .kitchen-add-btn:hover {
+      transform: translateY(2px);
+      box-shadow: 2px 2px 0 var(--px);
+    }
+
+    /* Back to Home button */
+    .back-home-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--pk);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      padding: 8px 14px;
+      font-family: var(--FP);
+      font-size: 7px;
+      color: var(--px);
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 60;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .back-home-btn:hover {
+      transform: translateY(2px);
+      box-shadow: 3px 3px 0 var(--px);
+    }
+
+    .back-home-btn:active {
+      transform: translateY(5px);
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    /* Wall frames */
+    .wall-frames {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .wall-frame {
+      width: 50px;
+      height: 42px;
+      background: var(--cr);
+      border: 4px solid var(--px);
+      box-shadow: 4px 4px 0 var(--px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    /* ── MODERN LARGE WINDOW with gradient sheer curtains ── */
+    .win-outer {
+      position: relative;
+      width: 380px;
+      height: 280px;
+      margin-top: 8px;
+    }
+
+    .win-frame {
+      width: 380px;
+      height: 280px;
+      background: #2a2a2a;
+      border: 5px solid #000000;
+      box-shadow: 8px 8px 0 #000000;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .win-glass {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #f5f5f7;
+    }
+
+    /* Window panes - 3 vertical sleek frames */
+    .win-pane {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 33.33%;
+      background: rgba(255, 255, 255, 0.15);
+      border-left: 4px solid #000000;
+      border-right: 4px solid #000000;
+      z-index: 5;
+    }
+
+    .win-pane:nth-child(1) {
+      left: 0;
+    }
+
+    .win-pane:nth-child(2) {
+      left: 33.33%;
+    }
+
+    .win-pane:nth-child(3) {
+      left: 66.66%;
+    }
+
+    /* Window handles - REMOVED */
+
+    /* Sky view behind window */
+    .sky-el {
+      position: absolute;
+      inset: 0;
+      transition: background 4s steps(10);
+      z-index: 1;
+    }
+
+    .sky-el.morning {
+      background: linear-gradient(180deg, #ffb347 0%, #ffd080 35%, #ffe5b0 65%, #90ee90 100%);
+    }
+
+    .sky-el.noon {
+      background: linear-gradient(180deg, #7ec8e3 0%, #a8d8ea 35%, #c8eaf4 65%, #90ee90 100%);
+    }
+
+    .sky-el.night {
+      background: linear-gradient(180deg, #1a1a4e 0%, #2d2d7e 35%, #3d3d9e 65%, #2d5a2d 100%);
+    }
+
+    .sky-ground-el {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30%;
+      background: linear-gradient(180deg, #78c878, #4a9a4a);
+      z-index: 2;
+    }
+
+    .sky-ground-el::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #78c878 0, #78c878 6px, #5aaa5a 6px, #5aaa5a 12px);
+    }
+
+    .sun-el {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      background: #ffe566;
+      border: 3px solid #e6b800;
+      box-shadow: 3px 3px 0 #e6b800;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: all 3s steps(6);
+      z-index: 3;
+    }
+
+    .moon-el {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #fffde7;
+      border: 3px solid #ccc;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 3s steps(4);
+      z-index: 3;
+    }
+
+    .moon-el::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 5px;
+      width: 16px;
+      height: 16px;
+      background: #2d2d7e;
+    }
+
+    .stars-el {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 3s steps(4);
+      z-index: 2;
+    }
+
+    .p-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: white;
+      animation: twinkle 2s steps(2) infinite;
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .15;
+      }
+    }
+
+    /* Solid grey curtains with fabric texture - NOT transparent */
+    .curtain-l,
+    .curtain-r {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      /* Solid grey gradient with fabric texture */
+      background:
+        repeating-linear-gradient(90deg,
+          transparent 0px, transparent 3px,
+          rgba(0, 0, 0, 0.03) 3px, rgba(0, 0, 0, 0.03) 6px),
+        repeating-linear-gradient(0deg,
+          transparent 0px, transparent 2px,
+          rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 4px),
+        linear-gradient(180deg,
+          #8a8a8a 0%,
+          #7a7a7a 20%,
+          #6e6e6e 40%,
+          #787878 60%,
+          #6a6a6a 80%,
+          #808080 100%);
+      z-index: 10;
+      cursor: pointer;
+      transition: width .5s steps(8);
+      border: 4px solid #000000;
+      box-shadow:
+        inset 2px 0 4px rgba(0, 0, 0, 0.3),
+        inset -2px 0 4px rgba(255, 255, 255, 0.1);
+    }
+
+    .curtain-l {
+      left: 0;
+      width: 18%;
+      border-right-width: 3px;
+    }
+
+    .curtain-r {
+      right: 0;
+      width: 18%;
+      border-left-width: 3px;
+    }
+
+    .curtain-l.closed {
+      width: 50%;
+    }
+
+    .curtain-r.closed {
+      width: 50%;
+    }
+
+    /* Curtain rod - sleek black modern rod */
+    .curtain-rod {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+      border-bottom: 4px solid #000000;
+      z-index: 20;
+      pointer-events: none;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Rod end caps */
+    .curtain-rod::before,
+    .curtain-rod::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      width: 12px;
+      height: 16px;
+      background: #1a1a1a;
+      border: 3px solid #000000;
+    }
+
+    .curtain-rod::before {
+      left: -3px;
+    }
+
+    .curtain-rod::after {
+      right: -3px;
+    }
+
+    /* ── COUNTER / FLOOR ── */
+    .counter-area {
+      height: 205px;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+      overflow: hidden;
+      /* Elegant marble pattern - white with gray veining */
+      background:
+        /* Marble veins - diagonal cracks */
+        linear-gradient(125deg, transparent 0%, transparent 48%, rgba(160, 160, 170, 0.3) 48.5%, rgba(160, 160, 170, 0.3) 49%, transparent 49.5%, transparent 100%),
+        linear-gradient(58deg, transparent 0%, transparent 62%, rgba(140, 140, 150, 0.25) 62.5%, rgba(140, 140, 150, 0.25) 63.5%, transparent 64%, transparent 100%),
+        linear-gradient(155deg, transparent 0%, transparent 28%, rgba(150, 150, 160, 0.2) 28.5%, rgba(150, 150, 160, 0.2) 29.5%, transparent 30%, transparent 100%),
+        linear-gradient(95deg, transparent 0%, transparent 72%, rgba(130, 130, 145, 0.28) 72.5%, rgba(130, 130, 145, 0.28) 73.5%, transparent 74%, transparent 100%),
+        linear-gradient(220deg, transparent 0%, transparent 38%, rgba(145, 145, 155, 0.22) 38.5%, rgba(145, 145, 155, 0.22) 39.5%, transparent 40%, transparent 100%),
+        /* Subtle grid lines for tile effect */
+        repeating-linear-gradient(0deg,
+          transparent 0px, transparent 64px,
+          rgba(0, 0, 0, .04) 64px, rgba(0, 0, 0, .04) 65px),
+        repeating-linear-gradient(90deg,
+          transparent 0px, transparent 64px,
+          rgba(0, 0, 0, .04) 64px, rgba(0, 0, 0, .04) 65px),
+        /* Base marble color - soft white with gray undertone */
+        linear-gradient(135deg,
+          #f8f8fa 0%,
+          #ffffff 15%,
+          #f5f5f7 30%,
+          #fbfbfd 45%,
+          #f3f3f6 60%,
+          #fafafa 75%,
+          #f6f6f8 100%);
+      border-top: 4px solid var(--px);
+    }
+
+    .counter-area::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, .6), rgba(255, 255, 255, .4));
+      pointer-events: none;
+    }
+
+    /* AC backsplash tiles behind stove */
+    .backsplash {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 100%;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(200, 200, 200, .2) 23px, rgba(200, 200, 200, .2) 24px),
+        repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(200, 200, 200, .2) 23px, rgba(200, 200, 200, .2) 24px),
+        linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+      border-left: 3px solid rgba(220, 220, 220, .5);
+      border-right: 3px solid rgba(220, 220, 220, .5);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Stove */
+    .stove {
+      position: relative;
+      width: 185px;
+      height: 150px;
+      z-index: 2;
+      background: linear-gradient(145deg, #7a7a7a, #4a4a4a);
+      border: 4px solid var(--px);
+      box-shadow: 6px 6px 0 var(--px);
+    }
+
+    .burner {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 74px;
+      background: repeating-conic-gradient(#222 0deg 45deg, #333 45deg 90deg);
+      border: 3px solid #555;
+    }
+
+    /* Fire */
+    .fire-wrap {
+      position: absolute;
+      bottom: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62px;
+      height: 50px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .flame {
+      transform-origin: bottom center;
+      clip-path: polygon(50% 0%, 82% 38%, 100% 70%, 74% 100%, 26% 100%, 0% 70%, 18% 38%);
+    }
+
+    .flame:nth-child(1) {
+      width: 13px;
+      height: 24px;
+      background: linear-gradient(to top, #ff6600, #ffaa00, #ffff99);
+      animation: flicker .44s steps(4) infinite alternate;
+    }
+
+    .flame:nth-child(2) {
+      width: 15px;
+      height: 34px;
+      background: linear-gradient(to top, #cc3300, #ff6600, #ffcc00);
+      animation: flicker .56s steps(4) infinite alternate;
+      animation-delay: .1s;
+    }
+
+    .flame:nth-child(3) {
+      width: 13px;
+      height: 28px;
+      background: linear-gradient(to top, #ff6600, #ffaa00, #ffff99);
+      animation: flicker .5s steps(4) infinite alternate;
+      animation-delay: .2s;
+    }
+
+    .flame:nth-child(4) {
+      width: 11px;
+      height: 20px;
+      background: linear-gradient(to top, #cc3300, #ff6600, #ffcc00);
+      animation: flicker .6s steps(4) infinite alternate;
+      animation-delay: .05s;
+    }
+
+    @keyframes flicker {
+      from {
+        transform: scaleX(1) scaleY(1) skewX(-4deg);
+      }
+
+      to {
+        transform: scaleX(.8) scaleY(1.2) skewX(4deg);
+      }
+    }
+
+    /* Pot */
+    .pot-wrap {
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pot {
+      width: 86px;
+      height: 64px;
+      background: linear-gradient(145deg, #a0a0a0, #606060);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      position: relative;
+      transition: box-shadow .1s steps(2);
+    }
+
+    .pot.drag-over {
+      box-shadow: 0 0 0 4px var(--ay), 5px 5px 0 var(--px);
+      animation: pot-flash .3s steps(2) infinite alternate;
+    }
+
+    @keyframes pot-flash {
+      from {
+        background: linear-gradient(145deg, #a0a0a0, #606060);
+      }
+
+      to {
+        background: linear-gradient(145deg, #c0c060, #808020);
+      }
+    }
+
+    .pot-lid {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 94px;
+      height: 15px;
+      background: linear-gradient(145deg, #b8b8b8, #787878);
+      border: 4px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+    }
+
+    .pot-knob {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 9px;
+      background: #a0a0a0;
+      border: 3px solid var(--px);
+    }
+
+    .pot-hl,
+    .pot-hr {
+      position: absolute;
+      top: 6px;
+      width: 15px;
+      height: 22px;
+      background: linear-gradient(145deg, #b8b8b8, #787878);
+      border: 3px solid var(--px);
+    }
+
+    .pot-hl {
+      left: -16px;
+    }
+
+    .pot-hr {
+      right: -16px;
+    }
+
+    .pot-ings {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1px;
+      padding: 2px;
+      font-size: 15px;
+    }
+
+    /* Smoke */
+    .smoke-wrap {
+      position: absolute;
+      top: -58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 58px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      bottom: 0;
+      background: rgba(200, 200, 200, .5);
+      border: 2px solid rgba(175, 175, 175, .25);
+      animation: smoke-up 2.8s steps(12) infinite;
+    }
+
+    .smoke-puff:nth-child(1) {
+      width: 13px;
+      height: 13px;
+      left: 22px;
+      animation-delay: 0s;
+    }
+
+    .smoke-puff:nth-child(2) {
+      width: 10px;
+      height: 10px;
+      left: 32px;
+      animation-delay: .7s;
+    }
+
+    .smoke-puff:nth-child(3) {
+      width: 15px;
+      height: 15px;
+      left: 16px;
+      animation-delay: 1.4s;
+    }
+
+    .smoke-puff:nth-child(4) {
+      width: 10px;
+      height: 10px;
+      left: 33px;
+      animation-delay: 2.1s;
+    }
+
+    @keyframes smoke-up {
+      0% {
+        transform: translateY(0) scale(.5);
+        opacity: .65;
+      }
+
+      40% {
+        opacity: .35;
+      }
+
+      100% {
+        transform: translateY(-52px) translateX(7px) scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    /* Magic smoke */
+    .magic-wrap {
+      position: absolute;
+      top: -88px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88px;
+      height: 88px;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+    }
+
+    .magic-wrap.on {
+      animation: magic-burst 2.2s steps(10) forwards;
+    }
+
+    @keyframes magic-burst {
+      0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(.4);
+      }
+
+      25% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.3);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) scale(2.2);
+      }
+    }
+
+    .magic-px {
+      position: absolute;
+      border: 2px solid var(--px);
+      animation: magic-fly 1.6s steps(8) forwards;
+    }
+
+    @keyframes magic-fly {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Poof */
+    .poof-txt {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--FP);
+      font-size: 13px;
+      color: var(--pk);
+      text-shadow: 3px 3px 0 var(--px);
+      animation: poof 1s steps(6) forwards;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    @keyframes poof {
+      0% {
+        opacity: 1;
+        transform: translateX(-50%) scale(.6) translateY(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.45) translateY(-18px);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) scale(1) translateY(-46px);
+      }
+    }
+
+    /* Cook btn */
+    .cook-btn {
+      display: none;
+      position: absolute;
+      bottom: -58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--pk);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      padding: 9px 14px;
+      font-family: var(--FP);
+      font-size: 8px;
+      color: var(--px);
+      cursor: pointer;
+      white-space: nowrap;
+      animation: btn-bounce .7s steps(4) infinite alternate;
+      z-index: 10;
+    }
+
+    .cook-btn.on {
+      display: block;
+    }
+
+    .cook-btn:active {
+      transform: translateX(-50%) translateY(5px);
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    @keyframes btn-bounce {
+      from {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      to {
+        transform: translateX(-50%) translateY(-5px);
+      }
+    }
+
+    /* ── AC DECORATIONS on counter ── */
+    .counter-deco {
+      position: absolute;
+      font-size: 22px;
+      bottom: 125px;
+      pointer-events: none;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .2));
+    }
+
+    /* ═══════════════════════════════════
+   TRASH ZONE
+═══════════════════════════════════ */
+    .trash-zone {
+      position: fixed;
+      bottom: 28px;
+      left: 22%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      background: var(--pk);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity .2s steps(3);
+      pointer-events: none;
+    }
+
+    .trash-zone.on {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .trash-zone.over {
+      background: var(--ar);
+      transform: translateX(-50%) scale(1.15);
+    }
+
+    /* ═══════════════════════════════════
+   DRAG GHOST
+═══════════════════════════════════ */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 36px;
+      transform: translate(-50%, -50%) scale(1.2);
+      filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .3));
+      display: none;
+    }
+
+    /* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--px);
+      color: var(--yw);
+      padding: 10px 15px;
+      border: 3px solid var(--yw);
+      box-shadow: 4px 4px 0 var(--yw);
+      font-family: var(--FP);
+      font-size: 7px;
+      z-index: 400;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .25s steps(4);
+      line-height: 1.9;
+      max-width: 235px;
+    }
+
+    .toast.on {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════
+   MODALS
+═══════════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 45, 30, .52);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s steps(4);
+    }
+
+    .modal-overlay.on {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background: var(--cr);
+      border: 4px solid var(--px);
+      box-shadow: 8px 8px 0 var(--px);
+      padding: 22px 20px;
+      position: relative;
+      max-width: 365px;
+      width: 92%;
+      max-height: 83vh;
+      overflow-y: auto;
+      transform: scale(.88) translateY(14px);
+      transition: transform .25s steps(5);
+    }
+
+    .modal-overlay.on .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* AC-style corner accents */
+    .modal-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      background: var(--mt);
+      border-right: 3px solid var(--px);
+      border-bottom: 3px solid var(--px);
+    }
+
+    .modal-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      background: var(--pk);
+      border-left: 3px solid var(--px);
+      border-top: 3px solid var(--px);
+    }
+
+    .modal-x {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      background: var(--pk);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      font-family: var(--FP);
+      font-size: 10px;
+      cursor: pointer;
+      color: var(--px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .modal-x:hover {
+      transform: translateY(2px);
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    .modal-h {
+      font-family: var(--FP);
+      font-size: 10px;
+      color: var(--px);
+      margin-bottom: 16px;
+      padding-right: 30px;
+      line-height: 1.8;
+    }
+
+    .flabel {
+      font-family: var(--FP);
+      font-size: 6px;
+      color: var(--pmid);
+      margin-bottom: 6px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* Input */
+    .px-input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      background: white;
+      font-family: var(--FV);
+      font-size: 20px;
+      color: var(--px);
+      outline: none;
+      margin-bottom: 10px;
+      transition: box-shadow .1s steps(2);
+      letter-spacing: .3px;
+    }
+
+    .px-input:focus {
+      box-shadow: 1px 1px 0 var(--px);
+    }
+
+    .px-input::placeholder {
+      color: #b0a898;
+      font-size: 18px;
+    }
+
+    /* Button group */
+    .btn-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .px-btn {
+      padding: 6px 11px;
+      background: var(--bl);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      font-family: var(--FP);
+      font-size: 6px;
+      color: var(--px);
+      cursor: pointer;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+      white-space: nowrap;
+    }
+
+    .px-btn:hover {
+      transform: translateY(1px);
+      box-shadow: 2px 2px 0 var(--px);
+    }
+
+    .px-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .px-btn.sel {
+      background: var(--pk);
+    }
+
+    .px-btn.yw {
+      background: var(--yw);
+    }
+
+    /* Submit btn */
+    .sub-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--gn);
+      border: 4px solid var(--px);
+      box-shadow: 5px 5px 0 var(--px);
+      font-family: var(--FP);
+      font-size: 9px;
+      color: var(--px);
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform .1s steps(2), box-shadow .1s steps(2);
+    }
+
+    .sub-btn:hover {
+      transform: translateY(2px);
+      box-shadow: 3px 3px 0 var(--px);
+    }
+
+    .sub-btn:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
+
+    .sub-btn.pink {
+      background: var(--pk);
+    }
+
+    .sub-btn.blue {
+      background: var(--bl);
+    }
+
+    /* Info modal */
+    .info-hdr {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .info-emoji {
+      font-size: 50px;
+      line-height: 1;
+    }
+
+    .info-iname {
+      font-family: var(--FP);
+      font-size: 10px;
+      color: var(--px);
+      line-height: 1.8;
+    }
+
+    .fresh-outer {
+      height: 14px;
+      background: #ddd;
+      border: 3px solid var(--px);
+      margin: 6px 0;
+    }
+
+    .fresh-inner {
+      height: 100%;
+      background: var(--ag);
+      transition: width .4s steps(8);
+    }
+
+    .fresh-inner.y {
+      background: var(--ay);
+    }
+
+    .fresh-inner.r {
+      background: var(--ar);
+    }
+
+    .exp-tag {
+      display: inline-block;
+      padding: 5px 10px;
+      font-family: var(--FP);
+      font-size: 6px;
+      border: 3px solid var(--px);
+      margin-top: 6px;
+    }
+
+    .exp-tag.g {
+      background: #d0ffd0;
+      color: #1a6a1a;
+    }
+
+    .exp-tag.y {
+      background: #fff8c0;
+      color: #8a6a00;
+    }
+
+    .exp-tag.r {
+      background: #ffd0d0;
+      color: #8a0000;
+    }
+
+    .info-status {
+      padding: 10px;
+      border: 3px solid var(--px);
+      margin-top: 8px;
+    }
+
+    .info-status span {
+      font-family: var(--FP);
+      font-size: 7px;
+      line-height: 1.8;
+    }
+
+    /* Recipe modal */
+    .recipe-hero {
+      width: 100%;
+      height: 128px;
+      background: linear-gradient(135deg, var(--yw), var(--pc));
+      border: 4px solid var(--px);
+      box-shadow: 4px 4px 0 var(--px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 68px;
+      margin-bottom: 14px;
+    }
+
+    .recipe-name {
+      font-family: var(--FP);
+      font-size: 11px;
+      color: var(--px);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .r-stitle {
+      font-family: var(--FP);
+      font-size: 6px;
+      color: #c05040;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+      margin-top: 9px;
+    }
+
+    .r-sbody {
+      font-family: var(--FV);
+      font-size: 18px;
+      color: #5a4030;
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+
+    .budget-tag {
+      background: var(--gn);
+      border: 3px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      padding: 8px 12px;
+      margin-top: 10px;
+    }
+
+    /* Colour swatches */
+    .swatch-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border: 4px solid var(--px);
+      box-shadow: 3px 3px 0 var(--px);
+      cursor: pointer;
+      transition: transform .1s steps(2);
+    }
+
+    .swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .swatch.sel {
+      box-shadow: 0 0 0 3px white, 0 0 0 6px var(--px);
+    }
+
+    .pick-grid {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pick-opt {
+      font-size: 26px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border: 3px solid transparent;
+      transition: all .1s steps(2);
+    }
+
+    .pick-opt:hover {
+      border-color: var(--px);
+      background: rgba(255, 255, 255, .6);
+      transform: scale(1.15);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--cr);
+      border-left: 2px solid var(--px);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--lv);
+      border: 2px solid var(--px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ AC BACKGROUND ══ -->
+  <div class="ac-bg">
+    <div class="sky-fill"></div>
+    <div class="ac-sun"></div>
+
+    <!-- Clouds -->
+    <div class="ac-cloud" style="top:55px;animation-duration:30s;animation-delay:0s">
+      <div style="width:68px;height:20px;left:0;top:0"></div>
+      <div style="width:28px;height:18px;left:10px;top:-12px"></div>
+      <div style="width:22px;height:14px;left:32px;top:-8px"></div>
+    </div>
+    <div class="ac-cloud" style="top:95px;animation-duration:42s;animation-delay:12s">
+      <div style="width:54px;height:16px;left:0;top:0"></div>
+      <div style="width:22px;height:14px;left:8px;top:-10px"></div>
+    </div>
+    <div class="ac-cloud" style="top:35px;animation-duration:52s;animation-delay:24s">
+      <div style="width:80px;height:22px;left:0;top:0"></div>
+      <div style="width:32px;height:20px;left:14px;top:-14px"></div>
+      <div style="width:24px;height:16px;left:40px;top:-9px"></div>
+    </div>
+
+    <!-- Birds -->
+    <div class="ac-bird" style="top:75px;animation-duration:20s;animation-delay:0s">🐦</div>
+    <div class="ac-bird" style="top:108px;animation-duration:28s;animation-delay:9s">🐦</div>
+
+    <!-- Ground -->
+    <div class="ac-ground"></div>
+
+    <!-- Flowers along bottom -->
+    <div class="ac-flower" style="left:4%;animation-delay:0s">🌸</div>
+    <div class="ac-flower" style="left:9%;animation-delay:.4s">🌼</div>
+    <div class="ac-flower" style="left:14%;animation-delay:.8s">🌺</div>
+    <div class="ac-flower" style="left:50%;animation-delay:.2s">🍄</div>
+    <div class="ac-flower" style="right:14%;animation-delay:.6s">🌷</div>
+    <div class="ac-flower" style="right:8%;animation-delay:.3s">🌼</div>
+    <div class="ac-flower" style="right:3%;animation-delay:1s">🌹</div>
+  </div>
+
+  <!-- Floating leaves -->
+  <div class="ac-leaf" style="left:8%;animation-duration:9s;animation-delay:0s">🍃</div>
+  <div class="ac-leaf" style="left:28%;animation-duration:12s;animation-delay:3.5s">🍂</div>
+  <div class="ac-leaf" style="left:58%;animation-duration:8.5s;animation-delay:1.5s">🍃</div>
+  <div class="ac-leaf" style="left:78%;animation-duration:14s;animation-delay:5s">🍂</div>
+  <div class="ac-leaf" style="left:92%;animation-duration:7.5s;animation-delay:2s">🌿</div>
+
+
+  <!-- 🎵 MUSIC TOGGLE -->
+  <div class="music-toggle" id="musicToggle" title="Toggle Music">🎵</div>
+
+  <!-- 🏆 ACHIEVEMENT POPUP -->
+  <div class="achievement-popup" id="achievementPopup">
+    <div class="ach-icon">🏆</div>
+    <div id="achText">Achievement Unlocked!</div>
+  </div>
+
+  <!-- Ghost + Trash -->
+  <div class="drag-ghost" id="dragGhost"></div>
+  <div class="trash-zone" id="trashZone">🗑️</div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastEl"></div>
+
+  <!-- ══ APP ══ -->
+  <div class="app">
+
+    <!-- ══ LEFT: FRIDGE ══ -->
+    <div class="fridge-side">
+      <!-- Black elegant wall panels (molding rectangles) behind fridge -->
+      <div class="fridge-panel" style="top:12px;left:12px;width:120px;height:180px;"></div>
+      <div class="fridge-panel" style="top:12px;right:12px;width:90px;height:180px;"></div>
+      <div class="fridge-panel" style="bottom:12px;left:12px;width:70px;height:110px;"></div>
+      <div class="fridge-panel" style="bottom:12px;right:12px;width:110px;height:110px;"></div>
+
+      <div class="fridge-unit" id="fridgeUnit">
+
+        <!-- Interior -->
+        <div class="fridge-body">
+          <div class="fridge-interior">
+            <div class="fridge-topbar">
+              <span class="fridge-label">🧊 MY FRIDGE</span>
+              <button class="add-ing-btn" id="addIngBtn">+</button>
+            </div>
+            <div class="shelf" id="shelf1"><span class="shelf-lbl">🌿 TOP SHELF</span></div>
+            <div class="shelf" id="shelf2"><span class="shelf-lbl">🌸 MIDDLE</span></div>
+            <div class="shelf" id="shelf3"><span class="shelf-lbl">🍄 BOTTOM</span></div>
+          </div>
+        </div>
+
+        <!-- French Door Left -->
+        <div class="fridge-door-left" id="fridgeDoorLeft">
+          <div class="door-gloss-left"></div>
+          <div class="door-handle-left"></div>
+          <div class="door-magnets" style="width:50%;">
+            <div class="magnet" style="top:30px;left:20px">🍕</div>
+            <div class="magnet" style="top:95px;left:35px">⭐</div>
+          </div>
+          <button class="door-custom-btn" style="bottom:80px;">✏️ CUSTOMIZE</button>
+        </div>
+
+        <!-- French Door Right -->
+        <div class="fridge-door-right" id="fridgeDoorRight">
+          <div class="door-gloss-right"></div>
+          <div class="door-handle-right"></div>
+          <div class="door-magnets" style="width:50%;">
+            <div class="magnet" style="top:58px;left:20px">🌸</div>
+            <div class="magnet" style="top:170px;left:30px">🎵</div>
+          </div>
+        </div>
+
+        <!-- Center seam -->
+        <div class="door-seam"></div>
+
+        <!-- Bottom Freezer Drawer -->
+        <div class="freezer-drawer" id="freezerDrawer">
+          <div class="drawer-handle"></div>
+          <div class="drawer-gloss"></div>
+        </div>
+
+        <!-- Close btn -->
+        <button class="close-fridge-btn" id="closeFridgeBtn">🚪 CLOSE FRIDGE</button>
+      </div>
+    </div>
+
+    <!-- ══ RIGHT: KITCHEN ══ -->
+    <div class="kitchen-side">
+
+      <!-- Wall -->
+      <div class="wall-area" id="wallArea">
+        <!-- Elegant white wall panels (molding rectangles) -->
+        <div class="wall-panel" style="top:12px;left:12px;width:140px;height:200px;"></div>
+        <div class="wall-panel" style="top:12px;left:160px;width:78px;height:200px;"></div>
+        <div class="wall-panel" style="top:220px;left:12px;width:90px;height:120px;"></div>
+        <div class="wall-panel" style="top:220px;right:12px;width:160px;height:120px;"></div>
+        <div class="wall-panel" style="top:12px;right:12px;width:140px;height:200px;"></div>
+
+        <button class="kitchen-add-btn" id="kitchenAddBtn">+</button>
+        <button class="back-home-btn" id="backHomeBtn">🏠 BACK TO HOME</button>
+        <div class="greeting-sign" id="greetingEl">HI THERE,<br>GLAD YOU'RE<br>HERE! 👋</div>
+        <!-- 🕐 PIXEL ANALOG CLOCK -->
+        <div class="clock-widget" id="clockWidget">
+          <div class="clock-face">
+            <!-- 12 hour markers -->
+            <div class="clock-marker" style="transform:rotate(0deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(30deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(60deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(90deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(120deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(150deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(180deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(210deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(240deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(270deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(300deg) translateX(-50%);"></div>
+            <div class="clock-marker" style="transform:rotate(330deg) translateX(-50%);"></div>
+            <!-- Clock hands -->
+            <div class="hour-hand" id="hourHand"></div>
+            <div class="minute-hand" id="minuteHand"></div>
+            <div class="second-hand" id="secondHand"></div>
+          </div>
+        </div>
+
+        <!-- 💡 FAIRY LIGHTS (top of wall) -->
+        <div class="fairy-lights">
+          <div class="light-bulb" style="background:var(--pk);--delay:0s;"></div>
+          <div class="light-bulb" style="background:var(--yw);--delay:.3s;"></div>
+          <div class="light-bulb" style="background:var(--gn);--delay:.6s;"></div>
+          <div class="light-bulb" style="background:var(--bl);--delay:.9s;"></div>
+          <div class="light-bulb" style="background:var(--lv);--delay:1.2s;"></div>
+          <div class="light-bulb" style="background:var(--mt);--delay:1.5s;"></div>
+          <div class="light-bulb" style="background:var(--pc);--delay:1.8s;"></div>
+          <div class="light-bulb" style="background:var(--pk);--delay:2.1s;"></div>
+        </div>
+
+
+        <!-- Window -->
+        <div class="win-outer">
+          <div class="win-frame">
+            <div class="win-glass" id="winGlass">
+              <!-- Sky background -->
+              <div class="sky-el" id="skyEl">
+                <div class="stars-el" id="starsEl"></div>
+                <div class="sun-el" id="sunEl"></div>
+                <div class="moon-el" id="moonEl"></div>
+              </div>
+              <div class="sky-ground-el"></div>
+
+              <!-- 3 white window panes -->
+              <div class="win-pane"></div>
+              <div class="win-pane"></div>
+              <div class="win-pane"></div>
+
+              <!-- Curtain rod -->
+              <div class="curtain-rod"></div>
+
+              <!-- Solid grey curtains -->
+              <div class="curtain-l open" id="cLeft"></div>
+              <div class="curtain-r open" id="cRight"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wall-frames" id="wallFrames"></div>
+      </div>
+
+      <!-- Counter -->
+      <div class="counter-area">
+        <div class="backsplash"></div>
+
+        <!-- AC counter decorations -->
+        <div class="counter-deco" style="left:14px">🪴</div>
+        <div class="counter-deco" style="right:14px">🫖</div>
+
+        <div class="stove">
+          <div class="fire-wrap">
+            <div class="flame"></div>
+            <div class="flame"></div>
+            <div class="flame"></div>
+            <div class="flame"></div>
+          </div>
+          <div class="burner"></div>
+
+          <div class="pot-wrap" id="potWrap">
+            <div class="smoke-wrap">
+              <div class="smoke-puff"></div>
+              <div class="smoke-puff"></div>
+              <div class="smoke-puff"></div>
+              <div class="smoke-puff"></div>
+            </div>
+            <div class="magic-wrap" id="magicSmoke"></div>
+
+            <div class="pot" id="potEl">
+              <div class="pot-lid">
+                <div class="pot-knob"></div>
+              </div>
+              <div class="pot-hl"></div>
+              <div class="pot-hr"></div>
+              <div class="pot-ings" id="potIngs"></div>
+            </div>
+          </div>
+
+          <button class="cook-btn" id="cookBtn">🍳 COOK NOW!</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ MODALS ══ -->
+
+  <!-- Add ingredient -->
+  <div class="modal-overlay" id="mAdd">
+    <div class="modal-card">
+      <button class="modal-x" onclick="cm('mAdd')">X</button>
+      <div class="modal-h">🥦 ADD INGREDIENT</div>
+
+      <span class="flabel">INGREDIENT NAME</span>
+      <input class="px-input" id="ingName" placeholder="E.G. EGGS, MILK..." maxlength="22">
+
+      <span class="flabel">EMOJI (OPTIONAL)</span>
+      <input class="px-input" id="ingEmoji" placeholder="🥚" maxlength="4"
+        style="width:78px;text-align:center;font-size:24px;">
+
+      <span class="flabel">PURCHASE DATE</span>
+      <input type="date" class="px-input" id="ingDate" style="width:140px;">
+
+      <span class="flabel">SHELF</span>
+      <div class="btn-row">
+        <button class="px-btn sel" data-shelf="1" onclick="selS(this)">🌿 TOP</button>
+        <button class="px-btn" data-shelf="2" onclick="selS(this)">🌸 MID</button>
+        <button class="px-btn" data-shelf="3" onclick="selS(this)">🍄 BTM</button>
+      </div>
+
+      <span class="flabel">EXPIRES IN</span>
+      <div class="btn-row">
+        <button class="px-btn yw" data-days="1" onclick="selE(this)">1 DAY</button>
+        <button class="px-btn yw" data-days="2" onclick="selE(this)">2 DAYS</button>
+        <button class="px-btn yw sel" data-days="7" onclick="selE(this)">1 WEEK</button>
+        <button class="px-btn yw" data-days="14" onclick="selE(this)">2 WKS</button>
+        <button class="px-btn yw" data-days="30" onclick="selE(this)">1 MON</button>
+      </div>
+
+      <button class="sub-btn" onclick="addIng()">+ ADD TO FRIDGE 🧊</button>
+    </div>
+  </div>
+
+  <!-- Ingredient info -->
+  <div class="modal-overlay" id="mInfo">
+    <div class="modal-card">
+      <button class="modal-x" onclick="cm('mInfo')">X</button>
+      <div class="info-hdr">
+        <div class="info-emoji" id="iEmoji"></div>
+        <div>
+          <div class="info-iname" id="iName"></div>
+          <div class="fresh-outer">
+            <div class="fresh-inner" id="freshBar"></div>
+          </div>
+          <div class="exp-tag" id="expTag"></div>
+        </div>
+      </div>
+      <div class="r-stitle" style="margin-top:0;">NUTRITION FACTS</div>
+      <div class="r-sbody" style="font-family:var(--FV); font-size:18px; color:#555;">
+        🔥 <span id="iCal">0</span> kcal | Protein: <span id="iPro">0</span>g | Carbs: <span id="iCar">0</span>g | Fat:
+        <span id="iFat">0</span>g
+      </div>
+      <div class="info-status" id="iStatus"><span id="iStatusTxt"></span></div>
+    </div>
+  </div>
+
+  <!-- Recipe -->
+  <div class="modal-overlay" id="mRecipe">
+    <div class="modal-card">
+      <button class="modal-x" onclick="closeRecipe()">X</button>
+      <div class="recipe-hero" id="rHero"></div>
+      <div class="recipe-name" id="rName"></div>
+      <div class="r-stitle">ABOUT THIS DISH</div>
+      <div class="r-sbody" id="rDesc"></div>
+      <div class="r-stitle">TOOLS YOU'LL NEED</div>
+      <div class="r-sbody" id="rTools"></div>
+      <div class="r-stitle">HOW TO MAKE IT</div>
+      <div class="r-sbody" id="rSteps"></div>
+      <div class="budget-tag">
+        <div class="r-stitle" style="color:#2a7a2a;margin-top:0;">💸 BUDGET FRIENDLY</div>
+        <div class="r-sbody" id="rCost"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize fridge -->
+  <div class="modal-overlay" id="mCustom">
+    <div class="modal-card">
+      <button class="modal-x" onclick="cm('mCustom')">X</button>
+      <div class="modal-h">🎨 CUSTOMIZE FRIDGE</div>
+
+      <span class="flabel">FRIDGE COLOR</span>
+      <div class="swatch-grid">
+        <div class="swatch sel" style="background:#d4ecfa" onclick="setFC('#d4ecfa','#b4d4f2',this)"></div>
+        <div class="swatch" style="background:#d4f8d4" onclick="setFC('#d4f8d4','#a8e8a8',this)"></div>
+        <div class="swatch" style="background:#f8d4f8" onclick="setFC('#f8d4f8','#e8a8e8',this)"></div>
+        <div class="swatch" style="background:#f8f8d4" onclick="setFC('#f8f8d4','#e8e8a8',this)"></div>
+        <div class="swatch" style="background:#f8d4d4" onclick="setFC('#f8d4d4','#e8a8a8',this)"></div>
+        <div class="swatch" style="background:#ffe0c8" onclick="setFC('#ffe0c8','#dcc8a8',this)"></div>
+        <div class="swatch" style="background:#e0e0e0" onclick="setFC('#e0e0e0','#c8c8c8',this)"></div>
+      </div>
+
+      <span class="flabel">ADD FRIDGE MAGNET</span>
+      <div class="pick-grid">
+        <span class="pick-opt" onclick="addMagnet(this)">🌈</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🦋</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🍓</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🌻</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🎵</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🧡</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🦄</span>
+        <span class="pick-opt" onclick="addMagnet(this)">✨</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🐣</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🍀</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🌙</span>
+        <span class="pick-opt" onclick="addMagnet(this)">🎀</span>
+      </div>
+      <button class="sub-btn blue" onclick="cm('mCustom')">DONE! ✅</button>
+    </div>
+  </div>
+
+  <!-- Kitchen decor -->
+  <div class="modal-overlay" id="mDecor">
+    <div class="modal-card">
+      <button class="modal-x" onclick="cm('mDecor')">X</button>
+      <div class="modal-h">🖼️ KITCHEN DECOR</div>
+      <span class="flabel">ADD PICTURE FRAME</span>
+      <div class="pick-grid">
+        <div class="pick-opt" onclick="addFrame(this)">🌸</div>
+        <div class="pick-opt" onclick="addFrame(this)">🏡</div>
+        <div class="pick-opt" onclick="addFrame(this)">🌅</div>
+        <div class="pick-opt" onclick="addFrame(this)">🐱</div>
+        <div class="pick-opt" onclick="addFrame(this)">🎨</div>
+        <div class="pick-opt" onclick="addFrame(this)">🌿</div>
+        <div class="pick-opt" onclick="addFrame(this)">⭐</div>
+        <div class="pick-opt" onclick="addFrame(this)">🍓</div>
+        <div class="pick-opt" onclick="addFrame(this)">🌊</div>
+        <div class="pick-opt" onclick="addFrame(this)">🦊</div>
+      </div>
+      <button class="sub-btn blue" onclick="cm('mDecor')">DONE! ✅</button>
+    </div>
+  </div>
+
+  <script>
+    // ═══ STATE ═══
+    const S = { fridgeOpen: false, curtainOpen: true, ings: [], potItems: [], shelf: 1, expiry: 7, user: 'CHEF', allergies: [] };
+
+    // ═══ BOOT ═══
+    window.addEventListener('DOMContentLoaded', () => {
+      // Greeting from localStorage (VERSI AMAN)
+      try {
+        const userStr = localStorage.getItem('user');
+        if (userStr) { 
+          const user = JSON.parse(userStr);
+          if (user && user.name) {
+            S.user = user.name.split(' ')[0].toUpperCase(); 
+            S.allergies = [user.allergies || ''];
+            setGreeting(); 
+          }
+        } else {
+          // Kalau belum login, pakai default
+          setGreeting();
+        }
+      } catch (e) {
+        console.warn("User belum login atau data corrupt.");
+        setGreeting();
+      }
+
+      initSky(); setInterval(initSky, 60000);
+      makeStars();
+
+      // Init widgets
+      updateClock();
+      setInterval(updateClock, 1000);
+      checkAchievements();
+
+      // Fridge
+      document.getElementById('fridgeDoorLeft').addEventListener('click', e => { if (!e.target.closest('.door-custom-btn')) toggleFridge(); });
+      document.getElementById('fridgeDoorRight').addEventListener('click', toggleFridge);
+      document.getElementById('closeFridgeBtn').addEventListener('click', toggleFridge);
+      document.getElementById('freezerDrawer').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.classList.toggle('open'); });
+      document.getElementById('addIngBtn').addEventListener('click', e => { e.stopPropagation(); om('mAdd'); });
+      document.querySelector('.door-custom-btn').addEventListener('click', e => { e.stopPropagation(); om('mCustom'); });
+      document.getElementById('kitchenAddBtn').addEventListener('click', () => om('mDecor'));
+      document.getElementById('backHomeBtn').addEventListener('click', () => { 
+        localStorage.clear(); 
+        window.location.href = 'login.html'; 
+      });
+      document.getElementById('cookBtn').addEventListener('click', cookNow);
+      document.getElementById('winGlass').addEventListener('click', toggleCurtain);
+
+      // Music toggle
+      document.getElementById('musicToggle').addEventListener('click', toggleMusic);
+
+      document.querySelectorAll('.modal-overlay').forEach(el => el.addEventListener('click', e => { if (e.target === el) cm(el.id); }));
+
+      setTimeout(() => {
+        // loadDemo(); // Kita matikan demo supaya nggak bingung sama data asli kamu
+        if (typeof loadUserInventory === "function") loadUserInventory();
+      }, 900);
+    });
+
+    // ═══ WIDGETS ═══
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours() % 12;
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      // Calculate rotation angles
+      const secondDeg = seconds * 6; // 360/60 = 6 degrees per second
+      const minuteDeg = minutes * 6 + seconds * 0.1; // 6 degrees per minute + smooth transition
+      const hourDeg = hours * 30 + minutes * 0.5; // 30 degrees per hour + smooth transition
+
+      // Rotate hands (maintain translateX/Y for centering)
+      const sh = document.getElementById('secondHand');
+      const mh = document.getElementById('minuteHand');
+      const hh = document.getElementById('hourHand');
+
+      if (sh) sh.style.transform = `translateX(-1px) translateY(-30px) rotate(${secondDeg}deg)`;
+      if (mh) mh.style.transform = `translateX(-1.5px) translateY(-28px) rotate(${minuteDeg}deg)`;
+      if (hh) hh.style.transform = `translateX(-2px) translateY(-22px) rotate(${hourDeg}deg)`;
+    }
+
+    let musicPlaying = false;
+    function toggleMusic() {
+      musicPlaying = !musicPlaying;
+      const btn = document.getElementById('musicToggle');
+      btn.classList.toggle('playing', musicPlaying);
+      btn.textContent = musicPlaying ? '🎶' : '🎵';
+      if (musicPlaying) showAchievement('Music Lover 🎵', 'Turned on the tunes!');
+    }
+
+    function showAchievement(title, desc) {
+      const popup = document.getElementById('achievementPopup');
+      document.getElementById('achText').innerHTML = `<strong>${title}</strong><br><span style="font-size:10px;">${desc}</span>`;
+      popup.classList.add('show');
+      setTimeout(() => popup.classList.remove('show'), 3000);
+    }
+
+    function checkAchievements() {
+      const total = S.ings.length;
+      if (total >= 5 && !localStorage.getItem('ach_5ings')) {
+        localStorage.setItem('ach_5ings', '1');
+        setTimeout(() => showAchievement('Ingredient Collector 🥕', 'Added 5 ingredients!'), 2000);
+      }
+    }
+
+    function setGreeting() { 
+      const msg = `HI ${S.user},<br>I HOPE YOU'RE<br>OKAY! 💖`;
+      document.getElementById('greetingEl').innerHTML = msg; 
+    }
+
+    // ═══ SKY ═══
+    function initSky() {
+      const h = new Date().getHours();
+      const sky = document.getElementById('skyEl'), sun = document.getElementById('sunEl'),
+        moon = document.getElementById('moonEl'), stars = document.getElementById('starsEl');
+      sky.className = 'sky-el';
+      sky.querySelectorAll('.cloud-el').forEach(c => c.remove());
+      if (h >= 5 && h < 12) {
+        sky.classList.add('morning');
+        sun.style.cssText = 'background:#ffcc44;border-color:#cc8800;top:14px;opacity:1;';
+        moon.style.opacity = '0'; stars.style.opacity = '0'; spawnClouds(sky, 2);
+      } else if (h >= 12 && h < 19) {
+        sky.classList.add('noon');
+        sun.style.cssText = 'background:#ffe566;border-color:#e6b800;top:8px;opacity:1;';
+        moon.style.opacity = '0'; stars.style.opacity = '0'; spawnClouds(sky, 3);
+      } else {
+        sky.classList.add('night');
+        sun.style.opacity = '0'; moon.style.opacity = '1'; stars.style.opacity = '1';
+      }
+    }
+    function spawnClouds(sky, n) {
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('div'); c.className = 'cloud-el';
+        Object.assign(c.style, { width: (20 + Math.random() * 18) + 'px', height: (8 + Math.random() * 6) + 'px', background: 'rgba(255,255,255,.9)', top: (6 + Math.random() * 26) + '%', left: (i * 28 + Math.random() * 12) + '%' });
+        sky.appendChild(c);
+      }
+    }
+    function makeStars() {
+      const s = document.getElementById('starsEl');
+      for (let i = 0; i < 22; i++) {
+        const st = document.createElement('div'); st.className = 'p-star';
+        st.style.left = Math.random() * 94 + '%'; st.style.top = Math.random() * 60 + '%';
+        st.style.animationDelay = Math.random() * 2 + 's'; s.appendChild(st);
+      }
+    }
+
+    // ═══ CURTAIN ═══
+    function toggleCurtain() {
+      S.curtainOpen = !S.curtainOpen;
+      document.getElementById('cLeft').className = 'curtain-l ' + (S.curtainOpen ? 'open' : 'closed');
+      document.getElementById('cRight').className = 'curtain-r ' + (S.curtainOpen ? 'open' : 'closed');
+    }
+
+    // ═══ FRIDGE ═══
+    function toggleFridge() {
+      S.fridgeOpen = !S.fridgeOpen;
+      const doorL = document.getElementById('fridgeDoorLeft');
+      const doorR = document.getElementById('fridgeDoorRight');
+      if (doorL) doorL.classList.toggle('open', S.fridgeOpen);
+      if (doorR) doorR.classList.toggle('open', S.fridgeOpen);
+      document.getElementById('closeFridgeBtn').classList.toggle('on', S.fridgeOpen);
+    }
+
+    // ═══ INGREDIENTS ═══
+    const EG = { egg: '🥚', milk: '🥛', butter: '🧈', cheese: '🧀', tomato: '🍅', potato: '🥔', carrot: '🥕', onion: '🧅', garlic: '🧄', apple: '🍎', banana: '🍌', chicken: '🍗', beef: '🥩', fish: '🐟', rice: '🍚', bread: '🍞', pasta: '🍝', lettuce: '🥬', pepper: '🌶️', corn: '🌽', lemon: '🍋', orange: '🍊', mushroom: '🍄', broccoli: '🥦', cucumber: '🥒', avocado: '🥑', shrimp: '🍤', tofu: '🧆', flour: '🌾', sugar: '🍬', salt: '🧂', oil: '🫙', yogurt: '🍦', bacon: '🥓', ham: '🥓', spinach: '🥬', berry: '🫐', grape: '🍇', mango: '🥭' };
+    function gEmoji(n) { const k = n.toLowerCase(); for (const [a, b] of Object.entries(EG)) { if (k.includes(a)) return b; } return '🥫'; }
+    function aC(d) { return d <= 1 ? 'r' : d <= 2 ? 'y' : ''; }
+
+    async function addIng() {
+      const name = document.getElementById('ingName').value.trim();
+      if (!name) return;
+
+      const count = S.ings.filter(i => String(i.shelf) === String(S.shelf)).length;
+      if (count >= 20) {
+        toast('⚠️ SHELF IS FULL! (MAX 20)');
+        return;
+      }
+
+      const btn = document.querySelector('#mAdd .sub-btn');
+      const resetUI = () => {
+        btn.textContent = '+ ADD TO FRIDGE';
+        btn.style.pointerEvents = 'auto';
+        document.getElementById('ingName').value = '';
+        cm('mAdd');
+      };
+
+      try {
+        btn.textContent = 'THINKING... ⏳';
+        btn.style.pointerEvents = 'none';
+
+        // 1. Data Cadangan & Expiry
+        let nut = { cal: 0, p: 0, c: 0, f: 0, emoji: gEmoji(name), alg: [] };
+        const pDateStr = document.getElementById('ingDate').value;
+        let dLeft = S.expiry;
+        if (pDateStr) {
+          const pDate = new Date(pDateStr);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const diff = Math.floor((today - pDate) / (1000 * 60 * 60 * 24));
+          dLeft = S.expiry - diff;
+        }
+        if (dLeft < 0) dLeft = 0;
+
+        const emoji = document.getElementById('ingEmoji').value.trim() || nut.emoji || gEmoji(name);
+        
+        // 2. Buat Objek
+        const ing = {
+          id: Date.now() + Math.random(),
+          name: name.toUpperCase(),
+          emoji,
+          shelf: S.shelf,
+          daysLeft: dLeft,
+          cal: nut.cal || 0,
+          pro: nut.p || 0,
+          car: nut.c || 0,
+          fat: nut.f || 0
+        };
+
+        // 3. Simpan Database & Render
+        if (typeof saveIngredientToDB === "function") saveIngredientToDB(ing);
+        S.ings.push(ing);
+        renderIng(ing);
+        
+        resetUI(); // TUTUP LANGSUNG
+        toast(emoji + ' ' + name.toUpperCase() + ' ADDED!');
+
+        // 4. AI (Background)
+        const res = await fetch('http://localhost:3000/api/nutrition', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ingredient: name })
+        });
+        if (res.ok) {
+          const newNut = await res.json();
+          ing.cal = newNut.cal || 0;
+          ing.pro = newNut.pro || newNut.p || 0;
+          ing.car = newNut.car || newNut.c || 0;
+          ing.fat = newNut.fat || newNut.f || 0;
+          ing.emoji = newNut.emoji || ing.emoji;
+
+          // CARI ELEMEN DI RAK (Biar gampang diganti)
+          const shelfEl = document.querySelector(`[data-id="${ing.id}"] .ing-emoji`);
+
+          // UPDATE EXPIRATION DATE OTOMATIS (Berdasarkan Real Life AI Data)
+          if (newNut.shelf_life) {
+            const pDateStr = document.getElementById('ingDate').value;
+            let shelfLife = newNut.shelf_life;
+            let dLeft = shelfLife;
+            
+            if (pDateStr) {
+              const pDate = new Date(pDateStr);
+              const today = new Date();
+              today.setHours(0, 0, 0, 0);
+              const diff = Math.floor((today - pDate) / (1000 * 60 * 60 * 24));
+              dLeft = shelfLife - diff;
+            }
+            if (dLeft < 0) dLeft = 0;
+            ing.daysLeft = dLeft;
+
+            // Update UI Aura
+            if (shelfEl) {
+              const aura = shelfEl.parentElement.querySelector('.aura');
+              if (aura) aura.className = `aura ${aC(dLeft)}`;
+            }
+          }
+          
+          if (shelfEl) shelfEl.textContent = ing.emoji;
+
+          // SIMPAN PERMANEN KE DATABASE (UPDATE DATA AI)
+          const userStr = localStorage.getItem('user');
+          if (userStr) {
+            const user = JSON.parse(userStr);
+            await fetch('/api/inventory/update', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                userId: user.id,
+                name: ing.name,
+                emoji: ing.emoji,
+                cal: ing.cal,
+                p: ing.pro,
+                c: ing.car,
+                f: ing.fat
+              })
+            }).then(r => r.json()).then(d => console.log("AI Data Saved:", d.message));
+          }
+        }
+      } catch (err) {
+        console.error("AddIng Error:", err);
+      } finally {
+        resetUI();
+      }
+    }
+
+    function renderIng(ing) {
+      const shelf = document.getElementById('shelf' + ing.shelf);
+      const el = document.createElement('div'); el.className = 'ing-item'; el.dataset.id = ing.id;
+      el.innerHTML = `<div class="aura ${aC(ing.daysLeft)}"></div><div class="ing-emoji">${ing.emoji}</div><div class="ing-name">${ing.name}</div>`;
+
+      // Single click = info, drag = starts immediately on mousedown
+      let dragStarted = false;
+      el.addEventListener('mousedown', e => {
+        dragStarted = false;
+        const startX = e.clientX;
+        const startY = e.clientY;
+
+        const checkMove = (ev) => {
+          const dx = Math.abs(ev.clientX - startX);
+          const dy = Math.abs(ev.clientY - startY);
+          if (dx > 5 || dy > 5) {
+            dragStarted = true;
+            document.removeEventListener('mousemove', checkMove);
+            startDrag(ev, ing, el);
+          }
+        };
+
+        document.addEventListener('mousemove', checkMove);
+        document.addEventListener('mouseup', () => {
+          document.removeEventListener('mousemove', checkMove);
+        }, { once: true });
+      });
+
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!dragStarted) showInfo(ing);
+      });
+
+      shelf.appendChild(el);
+    }
+
+    function showInfo(ing) {
+      document.getElementById('iEmoji').textContent = ing.emoji;
+      document.getElementById('iName').textContent = ing.name;
+      const pct = Math.max(0, Math.min(100, (ing.daysLeft / Math.max(ing.daysLeft, 30)) * 100));
+      const bar = document.getElementById('freshBar');
+      bar.style.width = pct + '%'; bar.className = 'fresh-inner ' + (ing.daysLeft <= 1 ? 'r' : ing.daysLeft <= 2 ? 'y' : '');
+      const tag = document.getElementById('expTag'), status = document.getElementById('iStatus'), txt = document.getElementById('iStatusTxt');
+      if (ing.daysLeft <= 1) { tag.className = 'exp-tag r'; tag.textContent = '⚠️ EXPIRES IN 1 DAY!'; status.style.background = '#ffd0d0'; txt.textContent = '🔴 USE TODAY OR THROW IT OUT!'; }
+      else if (ing.daysLeft <= 2) { tag.className = 'exp-tag y'; tag.textContent = `⚡ EXPIRES IN ${ing.daysLeft} DAYS`; status.style.background = '#fff8c0'; txt.textContent = '🟡 EXPIRING SOON — COOK WITH IT!'; }
+      else { tag.className = 'exp-tag g'; tag.textContent = `✅ EXPIRES IN ${ing.daysLeft} DAYS`; status.style.background = '#d0ffd0'; txt.textContent = '🟢 FRESH AND GOOD TO GO!'; }
+      document.getElementById('iCal').textContent = ing.cal || 0;
+      document.getElementById('iPro').textContent = ing.pro || 0;
+      document.getElementById('iCar').textContent = ing.car || 0;
+      document.getElementById('iFat').textContent = ing.fat || 0;
+      om('mInfo');
+    }
+
+    // ═══ DRAG ═══
+    function startDrag(e, ing, el) {
+      const gh = document.getElementById('dragGhost');
+      gh.textContent = ing.emoji; gh.style.display = 'block';
+      gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px';
+      document.getElementById('trashZone').classList.add('on');
+
+      function mv(ev) {
+        gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px';
+        const pR = document.getElementById('potEl').getBoundingClientRect();
+        const tR = document.getElementById('trashZone').getBoundingClientRect();
+        document.getElementById('potEl').classList.toggle('drag-over', ev.clientX > pR.left && ev.clientX < pR.right && ev.clientY > pR.top && ev.clientY < pR.bottom);
+        document.getElementById('trashZone').classList.toggle('over', ev.clientX > tR.left && ev.clientX < tR.right && ev.clientY > tR.top && ev.clientY < tR.bottom);
+      }
+      function up(ev) {
+        gh.style.display = 'none';
+        document.getElementById('potEl').classList.remove('drag-over');
+        document.getElementById('trashZone').classList.remove('on', 'over');
+        const pR = document.getElementById('potEl').getBoundingClientRect();
+        const tR = document.getElementById('trashZone').getBoundingClientRect();
+        if (ev.clientX > pR.left && ev.clientX < pR.right && ev.clientY > pR.top && ev.clientY < pR.bottom) dropPot(ing, el);
+        else if (ev.clientX > tR.left && ev.clientX < tR.right && ev.clientY > tR.top && ev.clientY < tR.bottom) delIng(ing.id, el);
+        document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+      }
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    }
+
+    function dropPot(ing, el) {
+      if (S.potItems.find(i => i.id === ing.id)) { toast('ALREADY IN POT!'); return; }
+      S.potItems.push(ing); el.style.opacity = '.35'; el.style.pointerEvents = 'none';
+      const sp = document.createElement('span'); sp.textContent = ing.emoji;
+      document.getElementById('potIngs').appendChild(sp);
+      spawnPoof(); document.getElementById('cookBtn').classList.add('on');
+      toast(ing.emoji + ' ADDED TO POT!');
+    }
+
+    async function delIng(id, el) {
+      // Cari nama barangnya dulu buat hapus di database
+      const item = S.ings.find(i => i.id === id);
+      const itemName = item ? item.name : null;
+
+      S.ings = S.ings.filter(i => i.id !== id);
+      el.style.transform = 'scale(0)'; el.style.opacity = '0';
+      setTimeout(() => el.remove(), 250); 
+      toast('DELETED 🗑️');
+
+      // HAPUS PERMANEN DI DATABASE
+      if (itemName) {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+          const user = JSON.parse(userStr);
+          try {
+            await fetch('/api/inventory/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId: user.id, name: itemName })
+            });
+            console.log("Hapus di database berhasil!");
+          } catch (err) {
+            console.error("Gagal hapus di database:", err);
+          }
+        }
+      }
+    }
+
+    function spawnPoof() {
+      const p = document.createElement('div'); p.className = 'poof-txt'; p.textContent = 'POOF!';
+      document.getElementById('potWrap').appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+
+    async function cookNow() {
+      if (!S.potItems.length) { toast('POT IS EMPTY! ADD INGREDIENTS.'); return; }
+      const ms = document.getElementById('magicSmoke');
+      ms.innerHTML = '<div class="magic-puff">✨</div><div class="magic-puff">🪄</div><div class="magic-puff">🍲</div>';
+      ms.classList.add('on');
+      const cookBtn = document.getElementById('cookBtn');
+      cookBtn.textContent = 'THINKING... ⏳';
+      cookBtn.style.pointerEvents = 'none';
+
+      try {
+        const potNames = S.potItems.map(ing => ing.name);
+        const res = await fetch('/api/recipe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ingredients: potNames, allergies: S.allergies })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to get recipe');
+        }
+        const bestR = await res.json();
+
+        ms.classList.remove('on');
+        document.getElementById('rHero').textContent = bestR.emoji;
+        document.getElementById('rName').textContent = bestR.name;
+        document.getElementById('rDesc').textContent = bestR.desc;
+        document.getElementById('rTools').textContent = bestR.tools;
+        document.getElementById('rSteps').textContent = bestR.steps;
+        document.getElementById('rCost').textContent = bestR.cost;
+        om('mRecipe');
+        showAchievement('Chef Master 👨‍🍳', 'Cooked an AI meal!');
+
+      } catch (err) {
+        ms.classList.remove('on');
+        if (err.message.includes('BUSY') || err.message.includes('COOLING')) {
+          toast('⏳ ' + err.message);
+        } else {
+          toast('❌ ERROR CONNECTING TO AI');
+        }
+        console.error(err);
+      } finally {
+        cookBtn.textContent = '🍳 COOK NOW!';
+        cookBtn.style.pointerEvents = 'auto';
+      }
+    }
+
+    function closeRecipe() {
+      cm('mRecipe'); S.potItems = []; document.getElementById('potIngs').innerHTML = '';
+      S.ings.forEach(ing => { const el = document.querySelector(`[data-id="${ing.id}"]`); if (el) { el.style.opacity = '1'; el.style.pointerEvents = 'all'; } });
+      toast('POT CLEANED! READY FOR NEXT MEAL ✨');
+    }
+
+    // ═══ CUSTOMIZATION ═══
+    function setFC(bg, bg2, sw) {
+      document.getElementById('fridgeDoor').style.background = `linear-gradient(160deg,${bg} 0%,${bg2} 50%,${bg} 100%)`;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('sel')); sw.classList.add('sel');
+    }
+    function addMagnet(el) {
+      const m = document.createElement('div'); m.className = 'magnet'; m.textContent = el.textContent;
+      m.style.top = (20 + Math.random() * 300) + 'px'; m.style.left = (10 + Math.random() * 170) + 'px';
+      document.getElementById('doorMagnets').appendChild(m); toast(el.textContent + ' MAGNET ADDED!');
+    }
+    function addFrame(el) {
+      const f = document.createElement('div'); f.className = 'wall-frame'; f.textContent = el.textContent;
+      document.getElementById('wallFrames').appendChild(f); cm('mDecor'); toast('FRAME ADDED! 🖼️');
+    }
+    function selS(btn) { S.shelf = parseInt(btn.dataset.shelf); btn.closest('.btn-row').querySelectorAll('.px-btn').forEach(b => b.classList.remove('sel')); btn.classList.add('sel'); }
+    function selE(btn) { S.expiry = parseInt(btn.dataset.days); btn.closest('.btn-row').querySelectorAll('.px-btn').forEach(b => b.classList.remove('sel')); btn.classList.add('sel'); }
+
+    // ═══ MODALS ═══
+    function om(id) { document.getElementById(id).classList.add('on'); }
+    function cm(id) { document.getElementById(id).classList.remove('on'); }
+
+    // ═══ TOAST ═══
+    let tt;
+    function toast(msg) { clearTimeout(tt); const t = document.getElementById('toastEl'); t.textContent = msg; t.classList.add('on'); tt = setTimeout(() => t.classList.remove('on'), 3000); }
+
+    // ═══ DEMO DATA ═══
+    function loadDemo() {
+      [{ name: 'EGGS', emoji: '🥚', shelf: 1, daysLeft: 7, cal: 143, pro: 13, car: 1, fat: 10 }, { name: 'MILK', emoji: '🥛', shelf: 1, daysLeft: 2, cal: 42, pro: 3, car: 5, fat: 1 }, { name: 'BUTTER', emoji: '🧈', shelf: 1, daysLeft: 14, cal: 717, pro: 1, car: 0, fat: 81 }, { name: 'CHEESE', emoji: '🧀', shelf: 2, daysLeft: 5, cal: 402, pro: 25, car: 1, fat: 33 }, { name: 'TOMATOES', emoji: '🍅', shelf: 2, daysLeft: 1, cal: 18, pro: 1, car: 4, fat: 0 }, { name: 'CARROT', emoji: '🥕', shelf: 3, daysLeft: 10, cal: 41, pro: 1, car: 10, fat: 0 }, { name: 'BROCCOLI', emoji: '🥦', shelf: 3, daysLeft: 3, cal: 34, pro: 3, car: 7, fat: 0 }]
+        .forEach(d => { const ing = { id: Date.now() + Math.random(), ...d }; S.ings.push(ing); renderIng(ing); });
+    }
+  </script>
+
+  <script src="pantry-logic.js"></script>
+</body>
+
+</html>
